@@ -1,3 +1,4 @@
+# (The exported `Freestream` is FLOWUnsteadyCore's; this file only defines the internal body-angle form.)
 """
     BodyFreestream(Vinf, alpha, beta, Omega)
 
