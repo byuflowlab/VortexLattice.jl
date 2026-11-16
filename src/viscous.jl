@@ -79,7 +79,7 @@ function viscous!(props::AbstractMatrix{PanelProperties{TF}}, Γ, surface::Abstr
             # over-counts at nc>1 (Γ[1]+Γ[2]+...+Γ[nc] double/triple/quadruple-counts
             # since each Γ[i] already includes every prior segment). Harmless at
             # nc=1 (single panel, trivially the trailing-edge value) but corrupted
-            # cl_vlm/Δcl at nc>1, producing nonphysical CT (2026-08-12 fix).
+            # cl_vlm/Δcl at nc>1, producing nonphysical CT.
             if i == nc_section
                 γ = Γ[iΓ] * dy
             end
@@ -156,18 +156,18 @@ function viscous!(props::AbstractMatrix{PanelProperties{TF}}, Γ, surface::Abstr
         # divides by γ² with no epsilon guard, so it produced Inf/NaN whenever γ crossed
         # zero (e.g. Ct~990 instead of ~0.77) -- see prior disable note. q_local comes
         # from the total local velocity (props.velocity), independent of γ, so it stays
-        # well-behaved through zero-circulation stations. Re-enabled 2026-08-12.
+        # well-behaved through zero-circulation stations.
         # The strip width is |Δs_y|: Δs_y (left minus right) is negative on a grid laid out
         # along +y. Δl_strip above may keep the sign, because cl_vlm is signed the same
         # way and the two cancel; the drag has no second sign, and with Δs_y it pushed
-        # upstream (fixed 2026-10-26).
+        # upstream.
         D_visc_strip = cd * q_local * c * abs(Δs_y)
         # cfb (added to below) is a force COEFFICIENT, non-dimensionalized by q*ref.S
         # (see the (RHO*Δγ_j)*cross_jl/(q*ref.S) term a few lines down) -- D_visc_strip
         # is a dimensional force, so it must go through the same normalization before
         # being added, or it inflates the reported force by a factor of q*ref.S (~1e5-1e6
         # for this rotor). Missing normalization caused CT~1770 instead of ~0.9 when this
-        # was first re-enabled 2026-08-12.
+        # was first re-enabled.
         d_viscous = (D_visc_strip / nc) * (Rp * dhat_strip) / (q * ref.S)
 
         # ---- per-segment additive correction ------------------------
@@ -182,7 +182,7 @@ function viscous!(props::AbstractMatrix{PanelProperties{TF}}, Γ, surface::Abstr
         # Δs_j that nearfield.jl uses, and its force by ρ Δγ_j (V_j × Δs_j).
         # Additive, so the unsteady dΓ/dt force in cfb stays force and is
         # not converted into circulation (rebuilding γ from the total
-        # segment force did that, 2026-10-26); in steady flow it equals
+        # segment force did that); in steady flow it equals
         # solving l_j + Δl/nc = ρ proj_j γ_j_new.
         #
         # Δγ_j changes the *segment* circulation Γ_b,i = Γ[i] - Γ[i-1], so

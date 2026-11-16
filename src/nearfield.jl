@@ -112,7 +112,7 @@ function near_field_forces!(props, surfaces, wakes, ref, fs, Γ;
             if !isnothing(dΓdt)
                 # unsteady part: rho * dΓ/dt * panel area along the panel normal (Katz &
                 # Plotkin's unsteady vortex lattice). Not times cross(V, Δs), which adds a
-                # velocity and so scaled with the dimensional speed (fixed 2026-10-26).
+                # velocity and so scaled with the dimensional speed.
                 dΓdti = I[1] == 1 ? dΓdt[iΓ+i] : (dΓdt[iΓ+i] + dΓdt[iΓ+i-1])/2
                 c = receiving[I].chord
                 Fbi += RHO*dΓdti*c*norm(Δs)*receiving[I].ncp
@@ -365,7 +365,7 @@ function near_field_forces_derivatives!(props, dprops, surfaces, wakes,
             if !isnothing(dΓdt)
                 # unsteady part: rho * dΓ/dt * panel area along the panel normal (Katz &
                 # Plotkin's unsteady vortex lattice). Not times cross(V, Δs), which adds a
-                # velocity and so scaled with the dimensional speed (fixed 2026-10-26).
+                # velocity and so scaled with the dimensional speed.
                 dΓdti = I[1] == 1 ? dΓdt[iΓ+i] : (dΓdt[iΓ+i] + dΓdt[iΓ+i-1])/2
                 c = receiving[I].chord
                 Fbi += RHO*dΓdti*c*norm(Δs)*receiving[I].ncp

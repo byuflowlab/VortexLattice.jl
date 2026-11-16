@@ -274,7 +274,7 @@ function _init_system_vtk_writer(name::String, system::VortexLatticeSystem; over
     TF = eltype(eltype(system.surfaces[1]))
     scratch = [_SurfaceVTKScratch(TF, size(s, 1), size(s, 2)) for s in system.surfaces]
 
-    # Per-step "*_log.csv" write disabled (2026-07-15) — nothing in this package or its tests
+    # Per-step "*_log.csv" write disabled — nothing in this package or its tests
     # reads it back; it was pure write-only diagnostic output. `log_io` stays an IOStream (the
     # type _SystemVTKWriterState expects) — `open(devnull, "w")` doesn't work here (devnull is
     # a special IO sink object, not a path, and has no matching 2-arg open method) — use the

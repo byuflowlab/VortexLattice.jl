@@ -71,7 +71,7 @@ steady_analysis!(system, ref, freestream::Freestream, frames; kwargs...) =
 
 # A mirrored half (symmetric = true) is exact only in symmetric flight: sideslip or a roll
 # or yaw rate is mirrored too, which silently zeroes the lateral loads (CL 3.4x off at a
-# roll rate of 0.05, checked 2026-10-26 against the full mirrored wing).
+# roll rate of 0.05, checked against the full mirrored wing).
 function _check_symmetric_flight(fs)
     (iszero(fs.beta) && iszero(fs.Omega[1]) && iszero(fs.Omega[3])) || throw(ArgumentError(
         "symmetric = true needs symmetric flight (beta = 0, no roll or yaw rate); model the full surface (mirror = true in wing_to_grid) instead"))

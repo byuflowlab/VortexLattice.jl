@@ -728,7 +728,7 @@ Construct the aerodynamic influence coefficient matrix for multiple surfaces.
     `force_finite_core` is not recoverable from `AIC`/`surfaces` alone, so passing a
     different value than `influence_coefficients!` used silently reintroduces
     whichever finite_core treatment `force_finite_core` was meant to override, for
-    every trailing-edge column (see 2026-08-17 force_finite_core-ignored bugfix).
+    every trailing-edge column (the force_finite_core-ignored bugfix).
  - `xhat`: Direction in which trailing vortices are shed if `trailing_vortices = true`.
     Defaults to [1, 0, 0]
 """
