@@ -52,7 +52,7 @@ frames = ReferenceFrame(system; origin = SVector(0.0, 0.0, 0.0))
 freestream = Freestream(SVector(Vinf * cos(aoa), 0.0, Vinf * sin(aoa)))
 nsteps = 200
 dt = root_chord / Vinf / 4                  # a quarter chord per step: 50 chords
-wake = PanelParticleWake(Float64, bodies; nwakerows = 2, max_particles = 50_000)
+wake = PanelParticleWake(Float64, bodies; nwakerows = 2, initial_particles = 50_000)
 monitor = ForcesMonitor(system, nsteps; frame = Wind())
 simulate!(states, bodies, frames, wake, freestream; nsteps, dt, monitor)
 cl_unsteady = sectional_cl(system)

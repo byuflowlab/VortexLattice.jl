@@ -15,7 +15,7 @@ bodies, states = surface_bodies(system)
 
 frames = ReferenceFrame(system; origin = SVector(0.0, 0.0, 0.0))
 freestream = Freestream(SVector(Vinf*cos(alpha), 0.0, Vinf*sin(alpha)))
-wake = PanelParticleWake(Float64, bodies; nwakerows = 2, max_particles = 20_000)
+wake = PanelParticleWake(Float64, bodies; nwakerows = 2, initial_particles = 20_000)
 monitor = ForcesMonitor(system, nsteps; frame = Wind())
 
 simulate!(states, bodies, frames, wake, freestream; nsteps, dt, monitor)
@@ -28,7 +28,7 @@ The influence matrix depends only on the surfaces' relative geometry. It is buil
 The wake is a buffer of `nwakerows` rows of vortex rings behind each trailing edge; older rows become vortex particles. With `nwakerows` at least the number of steps nothing is converted and the method is the classical unsteady vortex lattice method (see the examples). With fewer rows the particles carry the far wake, which keeps long runs affordable.
 
 ```julia
-wake = PanelParticleWake(Float64, bodies; nwakerows = 2, max_particles = 50_000,
+wake = PanelParticleWake(Float64, bodies; nwakerows = 2, initial_particles = 50_000,
     method_trailing = SigmaOverlap(0.1, 1.3), method_unsteady = SigmaOverlap(0.1, 1.3), shed_eta = 0.25)
 ```
 
@@ -81,7 +81,7 @@ rotor = LiftingLines.Rotor(data; ns = 12, twist_sign = 1, clockwise = true)
 geometries = Any[rotor, wing_bodies...]
 states = VortexLattice.FLOWUnsteadyCore.AbstractBodyState[LiftingLines.LiftingLinesSystem(Float64, LiftingLines.n_sections(rotor)), wing_states...]
 frames = VortexLattice.FLOWUnsteadyCore.rotor_frames(geometries; omega = -omega)   # the rotor spins, the wing rides the root frame
-wake = PanelParticleWake(Float64, geometries; max_particles = 200_000)
+wake = PanelParticleWake(Float64, geometries; initial_particles = 200_000)
 
 simulate!(states, geometries, frames, wake, freestream; nsteps, dt, monitor)
 ```
