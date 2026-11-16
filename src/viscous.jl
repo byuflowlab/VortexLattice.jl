@@ -154,7 +154,7 @@ function viscous!(props::AbstractMatrix{PanelProperties{TF}}, Γ, surface::Abstr
         # viscous drag: dimensionalized the same way as Δl_strip above (cd * q_local *
         # c * Δs_y), NOT via the γ-based l_2d_norm/γ reconstruction. That reconstruction
         # divides by γ² with no epsilon guard, so it produced Inf/NaN whenever γ crossed
-        # zero (e.g. Ct~990 instead of ~0.77) -- see prior disable note. q_local comes
+        # zero (e.g. Ct~990 instead of ~0.77). q_local comes
         # from the total local velocity (props.velocity), independent of γ, so it stays
         # well-behaved through zero-circulation stations.
         # The strip width is |Δs_y|: Δs_y (left minus right) is negative on a grid laid out
