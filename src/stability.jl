@@ -24,22 +24,28 @@ function body_derivatives(system)
     (CM_a, CM_b, CM_p, CM_q, CM_r) = dCM
 
     # convert derivatives to be with respect to (u, v, w) instead of (alpha, beta)
+    # freestream_velocity gives (u, v, w) = V*(cos(α)*cos(β), -sin(β), sin(α)*cos(β)),
+    # so α = atan(w, u) and β = -asin(v/V), with V = sqrt(u² + v² + w²).
+    # β therefore depends on w as well, through V.
     u, v, w = freestream_velocity(fs)
     u2, v2, w2 = u^2, v^2, w^2
     # a = atan(w, u)
     a_u = -w/(u2+w2)
     a_w = u/(u2+w2)
-    # b = atan(v, u)
-    b_u =-v/(u2+v2)
-    b_v = u/(u2+v2)
+    # b = -asin(v/V)
+    V2 = u2 + v2 + w2
+    uw = sqrt(u2 + w2) # = V*cos(β) for |β| < π/2
+    b_u = u*v/(V2*uw)
+    b_v = -uw/V2
+    b_w = v*w/(V2*uw)
 
     CF_u = CF_a*a_u + CF_b*b_u
     CF_v = CF_b*b_v
-    CF_w = CF_a*a_w
+    CF_w = CF_a*a_w + CF_b*b_w
 
     CM_u = CM_a*a_u + CM_b*b_u
     CM_v = CM_b*b_v
-    CM_w = CM_a*a_w
+    CM_w = CM_a*a_w + CM_b*b_w
 
     # pack up derivatives as named tuples
     dCF = (u=CF_u, v=CF_v, w=CF_w, p=CF_p, q=CF_q, r=CF_r)
