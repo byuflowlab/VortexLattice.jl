@@ -1801,3 +1801,49 @@ end
         end
     end
 end
+
+@testset "Body Derivatives - Finite Difference Check" begin
+
+    # body_derivatives converts the α/β derivatives to derivatives with respect
+    # to the body velocity components (u, v, w).  The freestream velocity is
+    # V*(cos(α)*cos(β), -sin(β), sin(α)*cos(β)), so β = -asin(v/V) and β depends
+    # on u, v and w.  Compare against central differences in (u, v, w) at a
+    # nonzero sideslip, where the sideslip contribution is visible.
+    #
+    # The differences perturb the flow direction while holding Vinf at the
+    # reference speed, which is what the conversion represents: it does not
+    # include the change of dynamic pressure with |V|.
+
+    grid, ratio = wing_to_grid(
+        [0.0, 1.0], [0.0, 4.0], [0.0, 0.35], [1.0, 0.6], [0.0, 0.0], [0.0, 0.0], 12, 4;
+        spacing_s = Uniform(), spacing_c = Uniform(), mirror = true
+    )
+    ref = Reference(6.4, 0.8, 8.0, [0.5, 0.0, 0.0], 1.0)
+
+    function solve(alpha, beta; derivatives = true)
+        system = System([grid]; ratios = [ratio])
+        steady_analysis!(system, ref, Freestream(1.0, alpha, beta, zeros(3));
+            symmetric = false, derivatives)
+        return system
+    end
+
+    alpha = 4.0*pi/180
+    beta = 3.0*pi/180
+    system = solve(alpha, beta)
+    dCF, dCM = body_derivatives(system)
+    u0, v0, w0 = VortexLattice.freestream_velocity(Freestream(1.0, alpha, beta, zeros(3)))
+
+    # invert (u, v, w) = V*(cos(α)*cos(β), -sin(β), sin(α)*cos(β))
+    function at_uvw(u, v, w)
+        return body_forces(solve(atan(w, u), -asin(v / norm((u, v, w))); derivatives = false);
+            frame = Body())
+    end
+
+    h = 1e-6
+    for (k, du) in ((:u, (h, 0.0, 0.0)), (:v, (0.0, h, 0.0)), (:w, (0.0, 0.0, h)))
+        Fp, Mp = at_uvw(u0 + du[1], v0 + du[2], w0 + du[3])
+        Fm, Mm = at_uvw(u0 - du[1], v0 - du[2], w0 - du[3])
+        @test isapprox(getfield(dCF, k), (Fp .- Fm) ./ (2*h), rtol = 1e-4, atol = 1e-6)
+        @test isapprox(getfield(dCM, k), (Mp .- Mm) ./ (2*h), rtol = 1e-4, atol = 1e-6)
+    end
+end
